@@ -31,7 +31,7 @@ LSP is split into two files:
 - `plugins/lsp/mason.lua` — installs LSPs and tools via Mason (`ensure_installed` lists). `automatic_enable` excludes `jdtls`, which nvim-jdtls starts itself.
 - `plugins/lsp/lspconfig.lua` — configures per-server settings via `vim.lsp.config()`, sets diagnostic display via `vim.diagnostic.config()`, and attaches keymaps via `LspAttach` autocmd
 
-Nvim 0.11+ provides `grn` (rename), `gra` (code action), `grr` (references), `gri` (implementation), `grt` (type definition), `grx` (codelens), `gO` (symbols), `K` (hover) and `i_CTRL-S` (signature help) by default. The `LspAttach` block only adds mappings that layer a Telescope picker on top; `grr` is overridden to open Telescope references.
+Nvim 0.11+ provides `grn` (rename), `gra` (code action), `grr` (references), `gri` (implementation), `grt` (type definition), `grx` (codelens), `gO` (symbols), `K` (hover) and `i_CTRL-S` (signature help) by default. The `LspAttach` block only adds mappings that layer a Telescope picker on top; `grr` is overridden to open Telescope references, and normal-mode `gra` is overridden to pass a whole-line `range` — without a range, `vim.lsp.buf.code_action()` only sends diagnostics under the cursor column, so fixes for the rest of the line never show up. `telescope-ui-select` (cursor theme) replaces `vim.ui.select`, so code actions and any other select prompt open as a Telescope float.
 
 which-key sets `timeoutlen=1500`, so never map a key that is a prefix of another (e.g. bare `gr` next to the builtin `grn`/`gra`, or `<leader>d` next to `<leader>dX`) — the shorter one fires only after the timeout.
 
@@ -73,7 +73,8 @@ Leader key is `<Space>`.
 | `<leader>fg` | Git-tracked files |
 | `<leader>fc` | Grep string under cursor |
 | `<leader>fr` | Recent files |
-| `gra` / `grn` | Code action / rename (Nvim builtins) |
+| `gra` | Code actions for whole line (normal) / selection (visual), Telescope float |
+| `grn` | Rename (Nvim builtin) |
 | `<leader>fm` | Format file/range |
 | `<leader>tt/tT/ta` | Run nearest/file/suite test (via vim-test + vimux) |
 | `<leader>b` | Toggle breakpoint |
@@ -84,14 +85,16 @@ Leader key is `<Space>`.
 | `<leader>ih` | Toggle inlay hints (buffer) |
 | `grr` | References (Telescope) |
 | `<leader>d` | Line diagnostics float |
-| `<leader>xw` | Workspace diagnostics |
+| `<leader>xx` | Diagnostics picker, all buffers (Telescope) |
+| `<leader>xw` | Load workspace diagnostics from the LSP |
 
 ## Plugins deliberately not installed
 
 These were removed because core Neovim covers them; don't re-add without a reason:
 `Comment.nvim` (builtin `gc`/`gcc`), `undotree` (builtin `:Undotree`, needs
 `:packadd nvim.undotree`), `dressing.nvim` (archived upstream), `vim-maximizer`
-(replaced by the `<leader>sm` keymap).
+(replaced by the `<leader>sm` keymap), `trouble.nvim` (Telescope `diagnostics`/`quickfix`
+pickers and `:copen`/`:lopen` cover it).
 
 ## Folding
 

@@ -3,6 +3,7 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    "nvim-telescope/telescope-ui-select.nvim",
   },
   config = function()
     local telescope = require("telescope")
@@ -28,9 +29,15 @@ return {
           },
         },
       },
+      extensions = {
+        ["ui-select"] = {
+          require("telescope.themes").get_cursor(),
+        },
+      },
     })
 
     telescope.load_extension("fzf")
+    telescope.load_extension("ui-select")
 
     -- set keymaps
     local keymap = vim.keymap
@@ -52,5 +59,6 @@ return {
     keymap.set("n", "<leader>fc", builtin.grep_string, { desc = "Find string under cursor" })
     keymap.set("n", "<leader>fg", builtin.git_files, { desc = "Fuzzy search for files tracked by Git" })
     keymap.set("n", "<leader>qf", builtin.quickfix, { desc = "Lists items in the quickfix list" })
+    keymap.set("n", "<leader>xx", builtin.diagnostics, { desc = "Workspace diagnostics" })
   end,
 }

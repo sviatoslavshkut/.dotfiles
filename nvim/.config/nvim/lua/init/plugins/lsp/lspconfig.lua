@@ -14,6 +14,15 @@ return {
         opts.desc = "Show LSP references"
         keymap.set("n", "grr", "<cmd>Telescope lsp_references<CR>", opts)
 
+        opts.desc = "Code actions for current line"
+        keymap.set("n", "gra", function()
+          local row = vim.api.nvim_win_get_cursor(0)[1]
+          local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+          vim.lsp.buf.code_action({
+            range = { start = { row, 0 }, ["end"] = { row, math.max(#line - 1, 0) } },
+          })
+        end, opts)
+
         opts.desc = "Go to declaration"
         keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
 
