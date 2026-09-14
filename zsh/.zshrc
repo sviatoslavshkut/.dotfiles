@@ -112,7 +112,11 @@ fi
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-export PATH=$PATH:/home/sshkut/bin
+export PATH=$PATH:~/bin
 export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:/home/sshkut/go/bin
+export PATH=$PATH:~/go/bin
 export PATH=$PATH:/opt/brother/scanner
+export PATH=$PATH:~/.local/bin
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+[[ -s "${HOME}/.sdkman/bin/sdkman-init.sh" ]] && source "${HOME}/.sdkman/bin/sdkman-init.sh"

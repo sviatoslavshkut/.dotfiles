@@ -32,3 +32,4 @@ set visualbell
 set NERDTree
 let g:NERDTreeMapActivateNode='l'
 let g:NERDTreeMapJumpParent='h'
+set noexperimentalapi
