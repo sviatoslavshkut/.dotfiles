@@ -5,10 +5,6 @@ return {
     "hrsh7th/cmp-nvim-lsp",
   },
   config = function()
-    local lspconfig = require("lspconfig")
-    local cmp_nvim_lsp = require("cmp_nvim_lsp")
-    local mason_lspconfig = require("mason-lspconfig")
-
     local keymap = vim.keymap
     vim.api.nvim_create_autocmd("LspAttach", {
       group = vim.api.nvim_create_augroup("UserLspConfig", {}),
@@ -16,7 +12,7 @@ return {
         local opts = { buffer = event.buf, silent = true }
 
         opts.desc = "Show LSP references"
-        keymap.set("n", "gr", "<cmd>Telescope lsp_references<CR>", opts)
+        keymap.set("n", "grr", "<cmd>Telescope lsp_references<CR>", opts)
 
         opts.desc = "Go to declaration"
         keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
@@ -26,15 +22,6 @@ return {
 
         opts.desc = "Show LSP implementations"
         keymap.set("n", "gi", "<cmd>Telescope lsp_implementations<CR>", opts)
-
-        opts.desc = "Show LSP type definitions"
-        keymap.set("n", "gt", "<cmd>Telescope lsp_type_definitions<CR>", opts)
-
-        opts.desc = "See available code actions"
-        keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
-
-        opts.desc = "Smart rename"
-        keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
         opts.desc = "Show buffer diagnostics"
         keymap.set("n", "<leader>D", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
@@ -52,22 +39,31 @@ return {
           vim.diagnostic.jump({ count = 1, float = true })
         end, opts)
 
-        opts.desc = "Show documentation for what is under cursor"
-        keymap.set("n", "K", vim.lsp.buf.hover, opts)
+        opts.desc = "Workspace diagnostics"
+        keymap.set("n", "<leader>xw", vim.lsp.buf.workspace_diagnostics, opts)
 
         opts.desc = "Restart LSP"
-        keymap.set("n", "<leader>rs", ":LspRestart<CR>", opts)
+        keymap.set("n", "<leader>rs", "<cmd>LspRestart<CR>", opts)
       end,
     })
 
-    -- Change the Diagnostic symbols in the sign column (gutter)
-    local signs = { Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }
-    for type, icon in pairs(signs) do
-      local hl = "DiagnosticSign" .. type
-      vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-    end
+    vim.diagnostic.config({
+      severity_sort = true,
+      underline = true,
+      virtual_text = { spacing = 2, prefix = "●" },
+      virtual_lines = { current_line = true },
+      float = { border = "rounded", source = true },
+      signs = {
+        text = {
+          [vim.diagnostic.severity.ERROR] = " ",
+          [vim.diagnostic.severity.WARN] = " ",
+          [vim.diagnostic.severity.HINT] = "󰠠 ",
+          [vim.diagnostic.severity.INFO] = " ",
+        },
+      },
+    })
 
-    local capabilities = cmp_nvim_lsp.default_capabilities()
+    local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
     vim.lsp.config("*", {
       capabilities = capabilities,
@@ -76,16 +72,8 @@ return {
     vim.lsp.config("lua_ls", {
       settings = {
         Lua = {
-          -- make the language server recognize "vim" global
           diagnostics = {
             globals = { "vim" },
-          },
-          workspace = {
-            -- make language server aware of runtime files
-            library = {
-              [vim.fn.expand("$VIMRUNTIME/lua")] = true,
-              [vim.fn.stdpath("config") .. "/lua"] = true,
-            },
           },
         },
       },
@@ -96,18 +84,38 @@ return {
         vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
       end,
       settings = {
-        checkOnSave = {
-          command = "clippy",
-        },
-        procMacro = {
-          enable = true,
-        },
-        cargo = {
-          buildScripts = {
+        ["rust-analyzer"] = {
+          checkOnSave = true,
+          check = {
+            command = "clippy",
+          },
+          procMacro = {
             enable = true,
+          },
+          cargo = {
+            buildScripts = {
+              enable = true,
+            },
           },
         },
       },
+    })
+
+    vim.lsp.config("basedpyright", {
+      settings = {
+        basedpyright = {
+          disableOrganizeImports = true,
+          analysis = {
+            typeCheckingMode = "standard",
+          },
+        },
+      },
+    })
+
+    vim.lsp.config("ruff", {
+      on_attach = function(client)
+        client.server_capabilities.hoverProvider = false
+      end,
     })
 
     vim.lsp.config("yamlls", {

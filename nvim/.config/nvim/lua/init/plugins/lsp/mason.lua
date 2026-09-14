@@ -35,9 +35,10 @@ return {
         "clangd",
         "zls",
         "glsl_analyzer",
-        "pylsp",
+        "ruff",
+        "basedpyright",
       },
-      automatic_installation = true,
+      automatic_enable = { exclude = { "jdtls" } },
     })
 
     mason_tool_installer.setup({
@@ -46,10 +47,10 @@ return {
         "google-java-format",
         "clang-format",
         "prettier",
-        "codelldb",
         "java-debug-adapter",
         "ruff",
-        "isort",
+        "shfmt",
+        "tree-sitter-cli",
       },
     })
   end,

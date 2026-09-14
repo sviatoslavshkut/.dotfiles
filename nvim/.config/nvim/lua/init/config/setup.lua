@@ -10,6 +10,14 @@ vim.opt.autoindent = true
 
 vim.opt.wrap = false
 
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.confirm = true
+
 vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
@@ -17,8 +25,11 @@ vim.opt.undofile = true
 
 vim.opt.hlsearch = false
 vim.opt.incsearch = true
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
 vim.opt.termguicolors = true
+vim.opt.winborder = "rounded"
 
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
@@ -48,4 +59,9 @@ else
   }
 end
 
-vim.cmd("let g:netrw_liststyle = 3")
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_python3_provider = 0
+
+vim.g.netrw_liststyle = 3

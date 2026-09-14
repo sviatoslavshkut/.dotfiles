@@ -3,30 +3,31 @@ return {
   event = { "BufReadPre", "BufNewFile" },
   opts = {
     on_attach = function(bufnr)
-      local gs = package.loaded.gitsigns
+      local gs = require("gitsigns")
 
       local function map(mode, l, r, desc)
         vim.keymap.set(mode, l, r, { buffer = bufnr, desc = desc })
       end
 
       -- Navigation
-      map("n", "<leader>hj", gs.next_hunk, "Next Hunk")
-      map("n", "<leader>hk", gs.prev_hunk, "Prev Hunk")
+      map("n", "<leader>hj", function()
+        gs.nav_hunk("next")
+      end, "Next Hunk")
+      map("n", "<leader>hk", function()
+        gs.nav_hunk("prev")
+      end, "Prev Hunk")
 
-      -- Actions
-      map("n", "<leader>hs", gs.stage_hunk, "Stage hunk")
+      map("n", "<leader>hs", gs.stage_hunk, "Stage/unstage hunk")
       map("n", "<leader>hr", gs.reset_hunk, "Reset hunk")
       map("v", "<leader>hs", function()
         gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-      end, "Stage hunk")
+      end, "Stage/unstage hunk")
       map("v", "<leader>hr", function()
         gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
       end, "Reset hunk")
 
       map("n", "<leader>hS", gs.stage_buffer, "Stage buffer")
       map("n", "<leader>hR", gs.reset_buffer, "Reset buffer")
-
-      map("n", "<leader>hu", gs.undo_stage_hunk, "Undo stage hunk")
 
       map("n", "<leader>hv", gs.preview_hunk, "Preview hunk")
 

@@ -9,6 +9,10 @@ return {
         java = { "google-java-format" },
         c = { "clang-format" },
         cpp = { "clang-format" },
+        python = { "ruff_organize_imports", "ruff_format" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
+        toml = { "taplo" },
         css = { "prettier" },
         html = { "prettier" },
         json = { "prettier" },
@@ -17,7 +21,7 @@ return {
         lua = { "stylua" },
       },
       format_on_save = {
-        lsp_fallback = true,
+        lsp_format = "fallback",
         async = false,
         timeout_ms = 1000,
       },
@@ -25,7 +29,7 @@ return {
 
     vim.keymap.set({ "n", "v" }, "<leader>fm", function()
       conform.format({
-        lsp_fallback = true,
+        lsp_format = "fallback",
         async = false,
         timeout_ms = 1000,
       })

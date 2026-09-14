@@ -16,10 +16,24 @@ keymap.set("n", "<leader>sc", "<cmd>close<CR>", { desc = "Close current split" }
 keymap.set("", "<leader>y", '"+y', { desc = "yank to clipboard" }) -- e.g: <leader>yy will yank current line to os clipboard
 keymap.set("", "<leader>Y", '"+y$', { desc = "Yank until EOL to clipboard" })
 keymap.set("", "<leader>P", '"+P', { desc = "Paste before cursor from clipboard" })
-keymap.set("n", "<leader>cc", function()
-  if vim.g.copilot_enabled == 0 then
-    vim.cmd("Copilot enable")
+
+keymap.set("n", "<leader>u", function()
+  vim.cmd("packadd nvim.undotree")
+  vim.cmd("Undotree")
+end, { desc = "Show undo tree" })
+
+keymap.set("n", "<leader>sm", function()
+  if vim.t.maximized then
+    vim.cmd("wincmd =")
+    vim.t.maximized = nil
   else
-    vim.cmd("Copilot disable")
+    vim.cmd("wincmd _")
+    vim.cmd("wincmd |")
+    vim.t.maximized = true
   end
-end, { desc = "Toggle Copilot" })
+end, { desc = "Maximize/minimize a split" })
+
+keymap.set("n", "<leader>ih", function()
+  local buf = vim.api.nvim_get_current_buf()
+  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = buf }), { bufnr = buf })
+end, { desc = "Toggle inlay hints" })

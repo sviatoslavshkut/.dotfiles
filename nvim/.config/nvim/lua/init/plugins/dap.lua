@@ -15,43 +15,42 @@ return {
       dapui.setup()
       dap_virtual_text.setup()
 
-      keymap.set("n", "<leader>b", dap.toggle_breakpoint)
-      keymap.set("n", "<leader>db", dap.run_to_cursor)
+      keymap.set("n", "<leader>b", dap.toggle_breakpoint, { desc = "Toggle breakpoint" })
+      keymap.set("n", "<leader>rc", dap.run_to_cursor, { desc = "Debug: run to cursor" })
 
       -- Eval var under cursor
       keymap.set("n", "<leader>?", function()
         require("dapui").eval(nil, { enter = true })
-      end)
+      end, { desc = "Debug: evaluate under cursor" })
 
-      keymap.set("n", "<F9>", dap.continue)
-      keymap.set("n", "<F7>", dap.step_into)
-      keymap.set("n", "<F8>", dap.step_over)
-      keymap.set("n", "<F6>", dap.step_out)
-      keymap.set("n", "<F5>", dap.step_back)
-      keymap.set("n", "<F12>", dap.restart)
-      keymap.set("n", "<F11>", dap.stop)
+      keymap.set("n", "<F9>", dap.continue, { desc = "Debug: start/continue" })
+      keymap.set("n", "<F7>", dap.step_into, { desc = "Debug: step into" })
+      keymap.set("n", "<F8>", dap.step_over, { desc = "Debug: step over" })
+      keymap.set("n", "<F6>", dap.step_out, { desc = "Debug: step out" })
+      keymap.set("n", "<F5>", dap.step_back, { desc = "Debug: step back" })
+      keymap.set("n", "<F12>", dap.restart, { desc = "Debug: restart" })
+      keymap.set("n", "<F11>", dap.stop, { desc = "Debug: stop" })
 
-      dap.adapters.lldb = {
+      dap.adapters.gdb = {
         type = "executable",
-        command = "lldb-dap",
-        name = "lldb",
+        command = "gdb",
+        args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
       }
 
-      dap.configurations.c = {
+      dap.configurations.cpp = {
         {
           name = "Launch",
-          type = "lldb",
+          type = "gdb",
           request = "launch",
           program = function()
             return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
           end,
           cwd = "${workspaceFolder}",
-          stopOnEntry = false,
-          args = {},
+          stopAtBeginningOfMainSubprogram = false,
         },
       }
 
-      dap.configurations.cpp = dap.configurations.c
+      dap.configurations.c = dap.configurations.cpp
 
       dap.listeners.before.attach.dapui_config = function()
         dapui.open()
