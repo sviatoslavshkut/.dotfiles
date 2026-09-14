@@ -41,7 +41,7 @@ Java uses `nvim-jdtls` (dedicated plugin, `plugins/lsp/java.lua`) instead of the
 
 ### Formatting
 
-`conform.nvim` handles format-on-save and `<leader>fm`. Formatters are installed through Mason (mason-tool-installer). Python uses `ruff` (both `ruff_format` and `ruff_organize_imports`); Java uses `google-java-format`; C/C++ uses `clang-format`; sh/bash use `shfmt`; TOML uses `taplo` (same binary as the LSP); most web formats use `prettier`; Lua uses `stylua`.
+`conform.nvim` handles format-on-save and `<leader>fm`. Formatters are installed through Mason (mason-tool-installer). Python uses `ruff` (both `ruff_format` and `ruff_organize_imports`); Java uses `google-java-format`; C/C++ uses `clang-format` (style from `~/.clang-format`, stowed from the dotfiles `clang-format` package: LLVM base, 120 columns, no single-line short functions; a project's own `.clang-format` takes precedence); sh/bash use `shfmt`; TOML uses `taplo` (same binary as the LSP); most web formats use `prettier`; Lua uses `stylua`.
 
 ### Treesitter
 
