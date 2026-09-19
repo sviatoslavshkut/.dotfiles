@@ -33,7 +33,7 @@ LSP is split into two files:
 
 Nvim 0.11+ provides `grn` (rename), `gra` (code action), `grr` (references), `gri` (implementation), `grt` (type definition), `grx` (codelens), `gO` (symbols), `K` (hover) and `i_CTRL-S` (signature help) by default. The `LspAttach` block only adds mappings that layer a Telescope picker on top; `grr` is overridden to open Telescope references, and normal-mode `gra` is overridden to pass a whole-line `range` — without a range, `vim.lsp.buf.code_action()` only sends diagnostics under the cursor column, so fixes for the rest of the line never show up. `telescope-ui-select` (cursor theme) replaces `vim.ui.select`, so code actions and any other select prompt open as a Telescope float.
 
-which-key sets `timeoutlen=1500`, so never map a key that is a prefix of another (e.g. bare `gr` next to the builtin `grn`/`gra`, or `<leader>d` next to `<leader>dX`) — the shorter one fires only after the timeout.
+which-key sets `timeoutlen=1500`, so never map a key that is a prefix of another (e.g. bare `gr` next to the builtin `grn`/`gra`, or a bare `<leader>d` next to the `<leader>dX` debug group) — the shorter one fires only after the timeout. This is why the line-diagnostics float lives on `<leader>xd`.
 
 Python is split across two servers: `ruff` (lint, quick-fixes, import sorting) and `basedpyright` (types, `typeCheckingMode = "standard"`). `basedpyright.disableOrganizeImports` is on so ruff owns imports, and ruff's `hoverProvider` is disabled so basedpyright owns hover. This replaced `pylsp`.
 
@@ -60,7 +60,32 @@ works too. Without it the spec warns and falls back to the parsers Nvim bundles
 
 ### DAP (Debugging)
 
-`dap.lua` configures nvim-dap + dapui. C/C++ use GDB adapter. Java debug is set up in `java.lua` via `jdtls.dap.setup_dap_main_class_configs()`. DAP UI opens/closes automatically on session start/end.
+`dap.lua` configures nvim-dap + dapui. C/C++ use GDB's own DAP server (`gdb --interpreter=dap`,
+GDB 14+). Java debug is set up in `java.lua` via `jdtls.dap.setup_dap_main_class_configs()`.
+
+C/C++ ships three configurations: `Launch`, `Launch (with arguments)` and `Attach to process`
+(`dap.utils.pick_process`). Both launch configs resolve `program` through `pick_program()`, which
+scans the first non-empty of `build/`, `cmake-build-debug/`, `cmake-build-release/`, `out/`,
+`bin/`, `target/` (falling back to cwd), keeps files with an executable bit, drops script/library
+extensions and `.git`/`CMakeFiles`/`node_modules`/`.cache` paths, and sorts by mtime so the
+binary you just built is first. The previous pick for that cwd is pinned to the top as `(last)`.
+The picker is `dap.ui.pick_one`, so it renders as a Telescope float through telescope-ui-select.
+Arguments are remembered per cwd and pre-filled on the next prompt.
+
+A project can skip the prompts entirely: nvim-dap reads `.vscode/launch.json` on demand (no
+`load_launchjs` call needed), and entries with `"type": "gdb"` use the adapter defined here.
+
+The UI opens on launch/attach and closes when the session terminates or the program exits —
+dapui empties its panes at that point, so leaving them open only left blank windows. A crash
+(signal) is a *stop*, not an exit, so the UI stays up to inspect it. `<leader>du` toggles it
+manually.
+
+GDB's DAP `evaluate` treats the repl context as GDB *commands*, so typing `s` or `x` in the REPL
+runs step/examine instead of printing a variable. Use `<leader>de` (dapui eval, watch context) or
+the Scopes pane for variables.
+
+`dap.step_back` is deliberately unmapped — it needs `record` enabled in GDB first, so the key just
+errored in normal use.
 
 ## Key Mappings Reference
 
@@ -77,14 +102,18 @@ Leader key is `<Space>`.
 | `grn` | Rename (Nvim builtin) |
 | `<leader>fm` | Format file/range |
 | `<leader>tt/tT/ta` | Run nearest/file/suite test (via vim-test + vimux) |
-| `<leader>b` | Toggle breakpoint |
-| `<leader>rc` | DAP run to cursor |
+| `<leader>b` | Toggle breakpoint (alias of `<leader>db`) |
+| `<leader>db` / `<leader>dB` / `<leader>dp` | Toggle breakpoint / conditional breakpoint / log point |
+| `<leader>dL` / `<leader>dC` | List breakpoints in quickfix / clear all breakpoints |
+| `<leader>dc` / `<leader>dr` | DAP run to cursor / re-run last session |
+| `<leader>de` / `<leader>du` | Evaluate under cursor (n, v) / toggle DAP UI |
 | `<F9>/<F7>/<F8>/<F6>` | DAP continue/step-into/step-over/step-out |
+| `<F12>/<F11>` | DAP restart/terminate |
 | `<leader>u` | Undo tree (builtin `:Undotree`) |
 | `<leader>sm` | Maximize/restore split |
 | `<leader>ih` | Toggle inlay hints (buffer) |
 | `grr` | References (Telescope) |
-| `<leader>d` | Line diagnostics float |
+| `<leader>xd` | Line diagnostics float |
 | `<leader>xx` | Diagnostics picker, all buffers (Telescope) |
 | `<leader>xw` | Load workspace diagnostics from the LSP |
 
