@@ -58,6 +58,19 @@ installed via mason-tool-installer (`tree-sitter-cli`); `pacman -S tree-sitter-c
 works too. Without it the spec warns and falls back to the parsers Nvim bundles
 (c, lua, markdown, markdown_inline, query, vim, vimdoc) instead of erroring.
 
+### File explorer (oil.nvim)
+
+`oil.lua` replaces netrw (`default_file_explorer = true`), so it is `lazy = false` — it has to be
+loaded to claim directory buffers such as `nvim .`. A directory opens as an editable buffer: rename
+by editing a line, delete with `dd`, create with a new line (trailing `/` for a directory), then
+`:w` to apply. Deletes go to the freedesktop trash (`delete_to_trash`); edits that only rename or
+create skip the confirmation prompt (`skip_confirm_for_simple_edits`). Hidden files are shown.
+
+Oil's default `<C-h>`/`<C-l>` (horizontal split / refresh) are disabled because vim-tmux-navigator
+owns them; `<C-x>` opens in a horizontal split instead, and `watch_for_changes` makes a manual
+refresh unnecessary. Don't map refresh to `<C-r>` — it would shadow redo in a buffer that exists
+to be edited.
+
 ### DAP (Debugging)
 
 `dap.lua` configures nvim-dap + dapui. C/C++ use GDB's own DAP server (`gdb --interpreter=dap`,
@@ -98,6 +111,8 @@ Leader key is `<Space>`.
 | `<leader>fg` | Git-tracked files |
 | `<leader>fc` | Grep string under cursor |
 | `<leader>fr` | Recent files |
+| `-` | Oil: open parent directory of current file |
+| `<leader>pv` / `<leader>pf` | Oil in current window / floating window |
 | `gra` | Code actions for whole line (normal) / selection (visual), Telescope float |
 | `grn` | Rename (Nvim builtin) |
 | `<leader>fm` | Format file/range |
