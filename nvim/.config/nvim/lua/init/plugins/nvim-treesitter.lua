@@ -72,7 +72,10 @@ return {
       if not pcall(vim.treesitter.start, buf, lang) then
         return false
       end
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      -- zig's indents.scm returns 0 on a blank line inside a struct; the builtin GetZigIndent is right
+      if lang ~= "zig" then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
       return true
     end
 
