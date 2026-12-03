@@ -30,6 +30,10 @@ return {
           "/build/",
           "^include/",
           "/include/",
+          "^%.zig%-cache/",
+          "/%.zig%-cache/",
+          "^zig%-out/",
+          "/zig%-out/",
         },
         mappings = {
           i = {
