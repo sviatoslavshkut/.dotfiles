@@ -12,14 +12,24 @@ return {
     telescope.setup({
       defaults = {
         path_display = { "smart" },
+        -- Lua patterns matched anywhere in the path, so anchor each name as a
+        -- whole directory: a bare "build" would also hide build.zig, and an
+        -- unescaped "." matches any character (".git" hid .gitignore).
         file_ignore_patterns = {
-          ".git",
-          ".idea",
-          ".vscode",
-          ".cache",
-          "target",
-          "build",
-          "include",
+          "^%.git/",
+          "/%.git/",
+          "^%.idea/",
+          "/%.idea/",
+          "^%.vscode/",
+          "/%.vscode/",
+          "^%.cache/",
+          "/%.cache/",
+          "^target/",
+          "/target/",
+          "^build/",
+          "/build/",
+          "^include/",
+          "/include/",
         },
         mappings = {
           i = {
