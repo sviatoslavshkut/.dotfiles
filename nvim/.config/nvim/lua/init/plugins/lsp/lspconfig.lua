@@ -84,6 +84,26 @@ return {
           diagnostics = {
             globals = { "vim" },
           },
+          completion = {
+            callSnippet = "Disable", -- insert `foo()` without argument placeholders
+          },
+        },
+      },
+    })
+
+    -- Insert `foo()` instead of `foo(arg1, arg2)`; nvim-autopairs adds the brackets
+    -- and lsp_signature.nvim shows the parameters as virtual text.
+    vim.lsp.config("clangd", {
+      cmd = {
+        "clangd",
+        "--function-arg-placeholders=false",
+      },
+    })
+
+    vim.lsp.config("zls", {
+      settings = {
+        zls = {
+          enable_argument_placeholders = false,
         },
       },
     })
@@ -97,6 +117,11 @@ return {
           checkOnSave = true,
           check = {
             command = "clippy",
+          },
+          completion = {
+            callable = {
+              snippets = "none", -- no argument placeholders
+            },
           },
           procMacro = {
             enable = true,
